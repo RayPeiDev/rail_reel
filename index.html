@@ -33,9 +33,8 @@ Bungee (embedded as a base64 web font)
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Rail Reel</title>
+
 <meta name="description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://raypeidev.github.io/railreel/"><meta property="og:image" content="https://raypeidev.github.io/railreel/ogp.png"><meta property="og:site_name" content="Rail Reel"><meta property="og:title" content="Rail Reel"><meta property="og:description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raypeidev.github.io/railreel/ogp.png"><meta name="twitter:title" content="Rail Reel"><meta name="twitter:description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
 <style>
 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#101728;overflow:hidden;touch-action:none;overscroll-behavior:none}
@@ -462,6 +461,7 @@ body:not(.play) #tcHud,body.free #tcHud{display:none}
 #ovc .shr .thm{min-height:min(200px,40vh)}
 #ovc .shr .thm img{width:min(200px,40vh);height:min(200px,40vh)}
 }
+.shr{display:none!important}#fsBtn,#fsHint,#fsRow,#fsNote{display:none!important}
 </style></head><body>
 <div id="game"></div>
 <div id="hud"><div id="fxLb"></div><div id="fxOd"></div><div id="hp"></div><div id="tcHud"></div><div id="eb"><div id="stg"></div><div id="ebb"><div id="ebf"></div></div></div><div id="combo"></div><div id="msg"></div><div id="ral"><div id="ralD"></div><div id="ralN">NEW BEST!</div><div id="ralB"></div></div></div>
@@ -726,7 +726,7 @@ const GL_MAX=6,GL_SW=0.8,GL_KR=20,GL_KHP=10,GL_KNX=[3.5,6]; // GL_KNX＝小さ�
 const startStage=()=>({boss:5,eboss:10,gboss:15,pboss:20,iboss:25,iceboss:30,fireboss:35,spaceboss:40}[testPick])||(/[?&]eboss/.test(TEST_URL)?10:/[?&]boss/.test(TEST_URL)?5:(skLvSel()?SK_STEP:1)); // 開始ステージ：テストの選択画面でボスを選んだ時は、そのボスが出るステージから始まる（盾5・ビーム10・ガラス15）。URLの?boss ?ebossも同じ
 const BOSS_LOOP=['gboss','iceboss','fireboss','iboss','spaceboss']; // STAGE45以降のボス：5ステージごとに、この順で繰り返す（ガラス→氷→炎→鉄→宇宙→ガラス…）
 const bossFor=st=>BOSS_AT[st]||(st>=45&&st%5===0?BOSS_LOOP[((st-45)/5)%BOSS_LOOP.length]:st%10===0?'eboss':st%5===0?'boss':null);
-const TEST_MODE=(()=>{try{const v=localStorage.getItem('railreel.test');return v==='1';}catch(e){return false;}})(); // ★テストモード：true＝テスト用の機能を有効（敵・形状の選択画面／URLの?boss ?eboss ?shape=／右上のステージスキップボタン）。false＝通常プレイ（すべて無効）。何も保存されていない時はfalse＝通常モード
+const TEST_MODE=false; // 提出版：テスト機能は無効 // ★テストモード：true＝テスト用の機能を有効（敵・形状の選択画面／URLの?boss ?eboss ?shape=／右上のステージスキップボタン）。false＝通常プレイ（すべて無効）。何も保存されていない時はfalse＝通常モード
 if(TEST_MODE)document.body.classList.add('test');
 const TEST_URL=TEST_MODE?location.search:''; // テストモードでなければURLの指定は無視する
 let testShape=(()=>{const m=TEST_URL.match(/[?&]shape=(\w+)/);return m&&SHAPES.includes(m[1])?m[1]:'default';})(); // テスト用：最初のステージの形（選んだ形から始まり、5ステージごとに順に変わる）。default＝直線から
@@ -1106,7 +1106,42 @@ const LIFT_WALL=RW,LIFT_BAND=55,LIFT_UP=90,LIFT_S0=0.3,LIFT_S1=0.7,LIFT_LY0=150,
 const MAXHP=5;            // 自機のHP
 
 /* ===== 音（簡易） ===== */
-function volGain(){const v=typeof save.vol==='number'?Math.max(0,Math.min(1,save.vol)):1;return v*v;} // 設定の音量(0〜1)→実際の倍率。2乗にして、スライダーの感覚を自然にする（1＝従来と同じ大きさ）
+
+/* ===== ポータル連携（Poki / CrazyGames）：SDKが読めない（広告ブロック等）時は、何もせず普通に遊べる ===== */
+const PF=(()=>{
+  const P='none';
+  const o={adOn:false,live:false,ready:false};
+  const poki=()=>window.PokiSDK,cg=()=>{try{return window.CrazyGames&&window.CrazyGames.SDK;}catch(_){return null;}};
+  const call=(f)=>{try{const r=f();if(r&&r.catch)r.catch(()=>{});return r;}catch(_){}};
+  const muteSync=()=>{try{if(typeof MASTER!=='undefined'&&MASTER&&AC)MASTER.gain.setTargetAtTime(volGain(),AC.currentTime,0.01);}catch(_){}};
+  o.init=()=>{
+    if(P==='poki'&&poki())call(()=>poki().init().then(()=>{o.ready=true;}).catch(()=>{o.ready=true;}));
+    else if(P==='crazygames'&&cg())call(()=>cg().init().then(()=>{o.ready=true;call(()=>cg().game.loadingStart());}).catch(()=>{o.ready=true;}));
+  };
+  o.loaded=()=>{ // 読み込み完了（ホーム画面が出た）
+    if(P==='poki'&&poki())call(()=>poki().gameLoadingFinished());
+    else if(P==='crazygames'&&cg())call(()=>cg().game.loadingStop());
+  };
+  o.gameplay=(on)=>{ // プレイが始まった／止まった
+    if(on===o.live)return;o.live=on;
+    if(P==='poki'&&poki())call(()=>on?poki().gameplayStart():poki().gameplayStop());
+    else if(P==='crazygames'&&cg())call(()=>on?cg().game.gameplayStart():cg().game.gameplayStop());
+  };
+  o.ad=(next)=>{ // 広告のあと next を一度だけ呼ぶ。広告が出ない／SDKがない時はすぐ next
+    let done=false;const fin=()=>{if(done)return;done=true;o.adOn=false;muteSync();next();};
+    if(typeof save!=='undefined'&&!save.tut){next();return;} // チュートリアルを終えるまでは広告を出さない
+    const start=()=>{o.adOn=true;o.gameplay(false);muteSync();};
+    try{
+      if(P==='poki'&&poki()){poki().commercialBreak(start).then(fin).catch(fin);setTimeout(fin,120000);return;}
+      if(P==='crazygames'&&cg()){cg().ad.requestAd('midgame',{adStarted:start,adFinished:fin,adError:fin});setTimeout(fin,120000);return;}
+    }catch(_){}
+    fin();
+  };
+  return o;
+})();
+PF.init();
+
+function volGain(){if(PF.adOn)return 0;const v=typeof save.vol==='number'?Math.max(0,Math.min(1,save.vol)):1;return v*v;} // 設定の音量(0〜1)→実際の倍率。2乗にして、スライダーの感覚を自然にする（1＝従来と同じ大きさ）
 let AC=null,MASTER=null,acDirty=false; // acDirty＝裏に回った／割り込まれたあと、最初の操作で音声を作り直す印（iPhoneのみ）
 const unlock=()=>{try{
   if(!save.sfx)return; // 効果音がオフなら、音声機能を起動しない（起動すると、他アプリの音楽などが止まることがある）
@@ -1451,16 +1486,16 @@ function updCoin(){document.getElementById('homeCoin').textContent=save.coins;do
 /* ===== ホーム／リザルト画面 ===== */
 const homeEl=document.getElementById('home'),toastEl=document.getElementById('toast'),tutEl=document.getElementById('tut'),tutCEl=document.getElementById('tutc');
 /* ===== 全体のプレイ統計（Firebase Realtime Database）：累計プレイ回数と、累計プレイ時間（一人ずつの秒数を足す＝同時に2人なら2倍。stats/totalSeconds に整数の秒で貯める）。FB_DB_URLが未設定／テストモード／通信できない時は、何もせず静かに諦める。プレイ画面にいる間は接続したままにして、ホームに戻る／タブを裏に回すと切る ===== */
-const FB_DB_URL='https://railreel-default-rtdb.asia-southeast1.firebasedatabase.app'; // ←Realtime DatabaseのURLに書き換える（このままだと完全に無効）
+const FB_DB_URL=''; // ←Realtime DatabaseのURLに書き換える（このままだと完全に無効）
 const ST={D:null,db:null,bad:0,sec:0,plays:0,busy:false,up:false,conn:false,linking:false,retry:0};
-const stOn=()=>!TEST_MODE&&ST.bad<3&&FB_DB_URL.indexOf('YOUR-PROJECT')<0;
+const stOn=()=>false; // 提出版：外部への通信はしない
 function statPlay(){if(stOn())ST.plays++;}
 async function stLink(want){ // 接続を、プレイ画面にいる間だけ保つ（初回だけSDKを読み込む。読めなければ30秒あけて再挑戦）
   if(ST.linking||Date.now()<ST.retry)return;
   ST.linking=true;
   try{
     if(want&&!ST.db){
-      const [A,D]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')]);
+      const [A,D]=await Promise.reject(new Error('off'));
       ST.D=D;ST.db=D.getDatabase(A.initializeApp({databaseURL:FB_DB_URL}));
       D.onValue(D.ref(ST.db,'.info/connected'),sn=>{ST.conn=sn.val()===true;});
     }
@@ -1525,7 +1560,7 @@ function fsEnter(){try{const f=fsEl.requestFullscreen||fsEl.webkitRequestFullscr
 function fsExit(){try{const f=document.exitFullscreen||document.webkitExitFullscreen;if(f){const r=f.call(document);if(r&&r.catch)r.catch(()=>{});}}catch(_){}}
 function fsSync(){document.body.classList.toggle('isfs',fsOn());}
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,fsSync));
-let fsAuto=true; // 自動全画面は最初の1回だけ（自分で解除したら、勝手に戻さない）
+let fsAuto=false; // 自動全画面は最初の1回だけ（自分で解除したら、勝手に戻さない）
 fsBtn.addEventListener('pointerdown',()=>fsBtn.classList.add('dn'));
 ['pointerup','pointercancel','pointerleave'].forEach(t=>fsBtn.addEventListener(t,()=>fsBtn.classList.remove('dn')));
 const fsCan=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen); // iPhoneのSafariはfalse
@@ -1592,17 +1627,18 @@ pickEl.firstElementChild.style.marginTop='auto';pickEl.lastElementChild.style.ma
 function openPick(){overEl.style.display='none';if(!TEST_MODE){testPick='default';runGame();return;}pickEl.style.display='flex';} // 通常プレイでは選択画面を出さず、そのままスタート
 const skipBtn=document.getElementById('skip');
 skipBtn.addEventListener('pointerup',e=>{e.stopPropagation();const sc=game.scene.scenes[0];if(sc&&sc.skipStage)sc.skipStage();});
-{
-  const CODE='eeriel'+'air',ttlEl=document.getElementById('ttl');let keyBuf='';
-  ttlEl.addEventListener('pointerup',e=>{const t=e.target;if(!t||t.tagName!=='SPAN')return;keyBuf=(keyBuf+t.textContent.toLowerCase()).slice(-CODE.length);
-    if(keyBuf===CODE){keyBuf='';try{localStorage.setItem('railreel.test',TEST_MODE?'0':'1');}catch(err){return;}location.reload();}});
-}
 document.getElementById('frGo').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&sc.free)sc.freeGo();});
 document.getElementById('tutc').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&sc.tutNx)sc.tutNext();}); // 「Next」ボタン：文言だけのところを次へ進める
 document.getElementById('tutSkip').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&(sc.tutOn||sc.free))sc.tutSkip();}); // 左上のSkip：チュートリアル全体を飛ばす（見本の最中でも実践の途中でも）。タップで音声も起動するので、イベントは止めない
 function runGame(){const sc=game.scene.scenes[0];fireQ=false;kfire=false;if(!save.tut)tutReset();statPlay(); // 終わっていなければ、チュートリアルは必ず一番最初から
  setScreen('play');if(sc)sc.scene.restart();}
 function startGame(){openPick();}
+/* ===== ポータル連携：プレイ中かどうかをSDKへ通知 ===== */
+setInterval(()=>{PF.gameplay(screen==='play'&&!document.hidden&&overEl.style.display!=='flex'&&!paused&&!PF.adOn&&pickEl.style.display!=='flex'&&document.getElementById('ralRes').className.indexOf('on')<0);},200);
+addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();},{passive:false}); // 矢印キー・スペースで、外側のページが動かないように
+addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+addEventListener('load',()=>{setTimeout(()=>PF.loaded(),300);});
+
 function goHome(){overEl.style.display='none';setScreen('home');}
 document.getElementById('playBtn').addEventListener('pointerup',startGame);
 // --- ショップ：縦長のマス（＝砲台）が横に連なる。直前の砲台を持っていると、次のデザインが見えて買える。それ以外は「？？？」のシルエット ---
@@ -2096,7 +2132,7 @@ async function stShow(){ // テストモード用：全体の累計プレイ回�
   stPl.textContent=stTm.textContent='...';
   try{
     if(!ST.db){
-      const [A,D]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')]);
+      const [A,D]=await Promise.reject(new Error('off'));
       ST.D=D;ST.db=D.getDatabase(A.initializeApp({databaseURL:FB_DB_URL}));
     }
     const D=ST.D,[a,b]=await Promise.race([Promise.all([D.get(D.ref(ST.db,'stats/totalPlays')),D.get(D.ref(ST.db,'stats/totalSeconds'))]),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);
@@ -2374,7 +2410,8 @@ const CHG=0.14,BOUNCE=1.3,FLYD=0.5; // 溜め／跳ね回る／コインが所�
 let pileRaf=0,pileCtl=null;
 function setOvCoin(v){const el=document.getElementById('ovCoinN');if(el.textContent!=v)el.textContent=v;}
 function dismissOver(next){ // リザルトを閉じる：敵が光って膨らみ→小さなコインに弾け→跳ね回り→所持金へ飛んでカウントアップ→次の画面へ
-  const c=pileCtl;
+  const c=pileCtl;{const nx=next;next=()=>PF.ad(nx);} // 次の画面へ進む前に広告（提出版）
+ 
   if(c&&c.coin){if(c.phase==='bounce')c.skip=true;else if(c.phase==='fly'||c.phase==='hold')c.finish=true;return;} // 演出中のタップは先へ進める
   if(!c||!c.bodies.length){next();return;}
   c.coin=true;c.done=next;c.phase='charge';c.pt=c.t;
@@ -2544,7 +2581,7 @@ function ralMarbleShow(dmg){ // 結果パネル：ビー玉を大きく出す（
   requestAnimationFrame(f);
 }
 /* ===== SNSシェア：ラリー終了・ゲーム終了の画面に、小さなボタンを並べる ===== */
-const SHARE_SITES=/* [名前, 投稿URL生成, アイコンSVG（省略すると文字表示）] */[['X',(u,t)=>'https://x.com/intent/post?text='+t+'&url='+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>'],['Bluesky',(u,t)=>'https://bsky.app/intent/compose?text='+t+'%20'+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg>'],['Threads',(u,t)=>'https://www.threads.net/intent/post?text='+t+'%20'+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg>']];
+const SHARE_SITES=[]; // 提出版：シェア機能なし
 function shareUrl(){return location.protocol==='file:'?'':location.origin+location.pathname;}
 const PILE_CARD_KMAX=1.6; // 結果カードの背景：敵の大きさの上限（1.6＝1080px幅に672の直線ステージを映した時と同じ大きさ。敵が少ない時はこれより大きくしない）
 async function pileSim(list,k,W,H){ // 結果画面の積もる演出と同じ物理を、画面に出さずに回す（止まった位置を返す）。重くならないよう、少しずつ区切って進める
@@ -2604,7 +2641,8 @@ async function shareCard(d){ // シェア用の結果カード画像（正方形
   x.fillStyle='rgba(255,255,255,.85)';x.font='700 46px Rajdhani,system-ui,sans-serif';x.fillText(d.sub,540,y+80);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
-function mkShare(id,getText,getCard){ // 上から：結果カードのサムネイル／コピー（クリップボード非対応なら保存）ボタン／SNSごとのボタン（文章＋URLだけを投稿画面に渡す）
+function mkShare(id,getText,getCard){return; // 提出版：シェア機能なし
+ // 上から：結果カードのサムネイル／コピー（クリップボード非対応なら保存）ボタン／SNSごとのボタン（文章＋URLだけを投稿画面に渡す）
   const el=document.getElementById(id);if(!el)return;
   if(el._u)URL.revokeObjectURL(el._u);el._u=null;const tk=el._t=(el._t||0)+1;el.innerHTML='';
   const d=getCard();
@@ -2625,13 +2663,12 @@ function mkShare(id,getText,getCard){ // 上から：結果カードのサムネ
     btn('Save image',()=>cardP.then(bl=>{if(bl)save(bl);}).catch(()=>{}));
   }
   const br=document.createElement('div');br.style.cssText='flex-basis:100%;height:0';el.appendChild(br); // ここで改行（画像ボタンを上段に）
-  for(const [nm,mk,ic] of SHARE_SITES)btn(nm,()=>{const tx=getText(),u=shareUrl();window.open(mk(encodeURIComponent(u),encodeURIComponent(tx)),'_blank','noopener');},ic);
 }
 const ralD=document.getElementById('ralD'),ralN=document.getElementById('ralN'),ralB=document.getElementById('ralB'),ralRes=document.getElementById('ralRes');
 function ralStart(){freeNext=true;rallyNext=true;testPick='default';ralRes.classList.remove('on');runGame();} // 壊れない玉で始める（free practiceと同じ仕組み＋ラリー）
 document.getElementById('rlBtn').addEventListener('pointerup',ralStart);
-document.getElementById('rrRetry').addEventListener('pointerup',e=>{e.stopPropagation();ralStart();});
-document.getElementById('rrHome').addEventListener('pointerup',e=>{e.stopPropagation();ralRes.classList.remove('on');goHome();});
+document.getElementById('rrRetry').addEventListener('pointerup',e=>{e.stopPropagation();PF.ad(ralStart);});
+document.getElementById('rrHome').addEventListener('pointerup',e=>{e.stopPropagation();ralRes.classList.remove('on');PF.ad(goHome);});
 document.getElementById('ralExit').addEventListener('pointerup',e=>{e.stopPropagation();const sc=game.scene.scenes[0];if(sc&&sc.rally&&sc.ralFinish&&!sc.ralEnd){sc.ralEnding=true;sc.ralFinish();return;} // Exit：スローを待たず、その時点の記録でリザルト画面へ
 ralRes.classList.remove('on');comboEl.style.opacity=0;goHome();});
 /* ===== シーン ===== */
@@ -2647,7 +2684,7 @@ class Main extends Phaser.Scene{
     this.s=RAIL.s0;this.vel=0;this.acc=0;this.freeze=0;this.punch=0;this.ts=1;this.slowT=0;this.slowLen=0;this.slowCD=0;this.recoil=0;this.cool=0;this.hcool=0;
     this.h=null;this.ex=[];this.ld=new Array(LDN).fill(0);this.rope=null;this.ropeLen=0;this.holdT=0;this.reeling=false;this.taut=false;this.lbl='';
     this.maxhp=MAXHP+(this.tutOn?0:puLv('hp'));this.php=this.maxhp;this.rev=this.tutOn?0:puLv('rev');this.pickOn=false;this.upgT=0;this.inv=0;this.shn=this.eq()==='guard'?3:0;this.shMx=this.shn;this.arS=0;this.arH=0;this.arSc=0;this.arHc=0;this.shInv=0;this.shA=0;this.over=false;this.gone=false;this.stage=this.tutOn?0:this.prac?1:startStage();this.fs=0;this.skTo=(this.tutOn||this.prac)?0:skLvSel()*SK_STEP;this.skC=this.skTo?(SK_STEP-1)*COIN_WAVE:0;this.kills=0;this.runMax=0;this.spkN=0;this.log=[];this.tc={};this.tcOrder=[];if(!this.tutOn&&TC.some(z=>z.id===this.eq())){this.tc[this.eq()]=1;this.tcOrder.push(this.eq());}this.dmgTaken=false;this.bossHit=false;this.runJp=0;this.shN=0;this.runSec=0;this.f10done=false;this.picks=[];this.dmgAdd=0;this.drones=[];this.dbul=[];this.tcHud();this.pieces=[];this.bul=[];this.hintArm=false;this.hintDef=false;
-    holeHumStopAll();this.hole=null;this.es=[];(this.dmgT||[]).forEach(t=>t.destroy());this.dmgT=[];this.combo=0;this.comboT=0;this.wallF=0;this.imps=[];this.lsp=[];this.bolts=[];this.shards=[];this.fwk=[];this.fwf=[];this.chunks=[];this.resT=0;this.msgT=0;this.yankC=0;
+    holeHumStopAll();this.hole=null;this.es=[];(this.dmgT||[]).forEach(t=>t.destroy());this.dmgT=[];this.combo=0;this.comboT=0;this.wallF=0;this.imps=[];this.bolts=[];this.shards=[];this.fwk=[];this.fwf=[];this.chunks=[];this.resT=0;this.msgT=0;this.yankC=0;
     this.reelGrace=0;this.wasHeld=false;this.pressFired=false;this.jerkT=0;this.pullCD=0;this.snapT=0;this.tautT=0;this.jerkFx=false;
     this.rerolls=1;this.mv=1+(this.eq()==='turbo'?0.5:0);this.rest=TUNE.rest;this.spd=SPD_BASE;this.stuckT=STUCK_BASE;this.pullM=1;this.lb=0;this.od=0;this.odT=0;fxLb.style.opacity=0;fxOd.style.opacity=0;this.dg=this.eq()==='teleport'?3:0;this.dgT=[];this.dgPop=[];this.dgR=0;this.dgD=1;this.dgAc=0;this.afi=[];this.cells=null;this.spkCD=0;this.wp=wallPath(); // 強化で変わる値（銛の速さ・刺さっていられる時間・引く力の倍率）とトゲ地帯
     this.cameras.main.setBackgroundColor(this.rally?RAL_OUT:0x101728); // Combo Rally：ステージの外側を明るく、内側（床）を暗くして、玉を見やすくする
@@ -3222,7 +3259,7 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
 
   /* --- 狙い（敵の動きを少し先読み） --- */
   aim(){
-    const e=this.e||this.cryAim();if(!e)return{x:0,y:0};
+    const e=this.aimTarget();if(!e)return{x:0,y:0}; // 窓から出てきた強化の結晶も、コアと同じく近い順に狙う
     const p=at(this.s),pvx=p.x+p.ty*14*BS,pvy=p.y-p.tx*14*BS;
     let tx=e.x,ty=e.y;
     if(e.type==='boss'&&!(e.sp===1||e.sp===2)){ // 盾が残っている間は、盾（近い方）を狙う（盾の回転攻撃中は本体）
@@ -3527,10 +3564,7 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
     e.flash=1;
     if(frz)this.frostShatter(e);
     if(this.h&&this.h.st==='stuck'&&(this.h.tg===e||e.mg))this.h.stT=0; // ダメージを与えるたびに（マグネット：くっついている敵が壁に当たった時も）、銛が外れるまでの時間をリセット
-    {const bn=w?Math.atan2(-w.ny,-w.nx):rnd(0,6.283),n=5+Math.floor(4*k); // オレンジの短い線の火花：壁から離れる向きへ数本、ぱっと散る
-      for(let i=0;i<n;i++){const a=bn+rnd(-1.3,1.3),sp=rnd(700,1400)*(0.8+0.4*k);this.lsp.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:rnd(0.24,0.42)});}}
-    {const bn=w?Math.atan2(-w.ny,-w.nx):rnd(0,6.283),ns=7+Math.floor(9*k); // 壁から離れる向き（内側）へ扇状に飛ぶガラスの欠片
-      for(let i=0;i<ns;i++){const a=bn+rnd(-1.25,1.25),sp=rnd(180,520)*(0.7+0.5*k),cc=Math.random();this.shards.push({x:x+rnd(-6,6),y:y+rnd(-6,6),vx:Math.cos(a)*sp+e.vx*0.2,vy:Math.sin(a)*sp+e.vy*0.2,a:rnd(0,6.283),w:rnd(-22,22),t:0,c:cc<0.5?0xffffff:cc<0.8?0xcfe8ff:0x66e0ff});}}
+    this.hitE.explode(14+Math.floor(28*k),x,y);
     cam.shake(120+130*k,0.004+0.011*k);this.softFlash(80,255,230,200,0.35);
     this.freeze=0.04+0.07*k;this.punch=0.06+0.13*k;this.wallF=1;
     this.imps.push({x,y,t:0});
@@ -4025,6 +4059,7 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
     if(!this.es.length){this.e=null;return;}
     const h=this.h;if(h&&h.st==='stuck'&&this.es.includes(h.tg)){this.e=h.tg;return;}
     const p=at(this.s);
+    const core=this.es.find(e=>e.core&&!e.dead);if(core){this.e=core;return;} // コアがある間は、コアだけを狙う
     const ok=this.es.filter(e=>!(e.type==='clam'&&e.shell&&e.cs!=='dash'&&e.cs!=='tele')&&!e.pDone); // 貝（シールドが残っているもの）は、突進の予告中と突進中だけ狙う／銛から外れた惑星は狙わない
     const pool=ok.length?ok:this.es; // 狙える敵がいなければ（貝だけ残った時など）全員から選ぶ
     let t=pool[0],bd=1e9;
@@ -4043,6 +4078,7 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
   }
   holeMark(e,h){ // 吸い込み対象にする（ビームの敵は撃つのをやめる）
     e.hS=true;e.hIn=false;e.hV=0;e.hD0=Math.hypot(h.x-e.x,h.y-e.y);e.hK=1;e.vx=e.vy=0;e.w=0;e.tele=0;
+    if(e.kind==='ice'&&e.cr){e.ib=null;e.iw=Math.max(e.iw||0,1.5);e.cr.gl=0;e.cr.vx=e.cr.vy=0;e.ofx=e.cr.x-e.x;e.ofy=e.cr.y-e.y;} // 氷のボス：ビームは消し、結晶はボスとの位置関係を覚えて一緒に吸われる
     if(e.emit>0||e.chg>0||e.fixed){this.beamStop(e,true);e.fixed=false;}
   }
   holeStep(q){
@@ -4213,6 +4249,7 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
     }
   }
   stepOne(q){
+    {const ie=this.e;if(ie.kind==='ice'&&ie.cr&&ie.ofx!==undefined&&(ie.hS||ie.hF)){const k=ie.hK===undefined?1:ie.hK,w=arIn(ie.x+ie.ofx*k,ie.y+ie.ofy*k,14);ie.cr.x=w.x;ie.cr.y=w.y;ie.cr.vx=ie.cr.vy=0;}} // 氷のボスの結晶：吸われている間・吐き出されて飛んでいる間は、ボスについて行く
     if(this.e.hS)return; // ブラックホールに吸い込まれている間は、動かない・攻撃しない
     const e=this.e,h=this.h,st=!!h&&h.st==='stuck'&&h.tg===e;
     if(e.type==='boss'){if(e.limp>0)e.limp=Math.max(0,e.limp-STEP);else e.grip=Math.max(0,(e.grip||0)-GRIP_DECAY*STEP);} // 本体の連打ゲージは時間で戻る
@@ -4984,6 +5021,19 @@ skipStage(){ // テストモード用：今のステージの敵を倒したこ�
     }
   }
   /* --- 強化の結晶：敵と同じように漂い、壁に当たると貝のシールドに銛が弾かれた時と同じ音。敵が全員いなくなると、狙えて銛が刺さるようになり、自機に当てると強化の選択画面へ --- */
+  smCry(){ // 宇宙のボスの窓から出てきた強化の結晶（敵が残っていても取れる）のうち、自機に一番近いもの
+    const p=at(this.s);let t=null,bd=1e9;
+    for(const pc of this.pieces)if(pc.crystal&&pc.sm&&!pc.dead){const d=Math.hypot(pc.x-p.x,pc.y-p.y);if(d<bd){bd=d;t=pc;}}
+    return t;
+  }
+  aimTarget(){ // 狙う対象：窓から出てきた結晶も、コアなどの敵と同じ扱いで、自機に一番近いものを狙う
+    const co=this.es.find(x=>x.core&&!x.dead);if(co)return co; // コアがある間は、コアだけを狙う（結晶・ほかの敵は狙わない）
+    const c=this.smCry(),e=this.e;
+    if(!c)return e||this.cryAim();
+    if(!e)return c;
+    const p=at(this.s);
+    return Math.hypot(c.x-p.x,c.y-p.y)<Math.hypot(e.x-p.x,e.y-p.y)?c:e;
+  }
   cryAim(){ // 狙える結晶（敵が全員いない時だけ）
     if(this.es.length)return null;
     for(const pc of this.pieces)if(pc.crystal&&!pc.dead)return pc;
@@ -5648,6 +5698,7 @@ const w=Math.max(2,w0*LASER_THICK*gr*kb),a=Math.min(1,al*(1+4*fl))*fa;gl.lineSty
   }
   drawIce(g,e){ // 氷のボスの結晶（雪の花）とビーム（世界の座標）
     const ib=e.ib,cr=e.cr,pc={c0:0x8fc4e8,c2:0xf2fbff};
+    if(e.hIn)return; // ブラックホールの中に入った間は、結晶も見えない
     if(ib){
       const c=Math.cos(ib.ang),s=Math.sin(ib.ang),fx=ib.ox+c*ICE_FAR,fy=ib.oy+s*ICE_FAR;
       if(ib.ph===0){ // 予告：細い線（固定されたら点滅）
@@ -5863,12 +5914,6 @@ const w=Math.max(2,w0*LASER_THICK*gr*kb),a=Math.min(1,al*(1+4*fl))*fa;gl.lineSty
     this.drawIceWall(g);
     if(this.wallF>0.02){g.lineStyle(5,0xffffff,0.9*this.wallF);strokeWall(g);}
     for(const i of this.imps){const k=i.t/0.35,sz=i.s||1;if(i.fill){g.fillStyle(0xffb347,0.55*(1-k));g.fillCircle(i.x,i.y,(10+i.t*420)*0.55*sz);}g.lineStyle(3*sz,i.c||0xffffff,1-k);g.strokeCircle(i.x,i.y,10+i.t*420*sz);}
-    for(const q of this.lsp){ // 火花：進む向きと反対へ尾を引く線（外側のぼんやりした光＋オレンジ＋明るい芯）。だんだん細く・薄くなる
-      const k=q.t/q.life,tl=0.075,x0=q.x-q.vx*tl,y0=q.y-q.vy*tl,al=Math.min(1,(1-k)*1.4);
-      this.glow.lineStyle(14*(1-0.6*k),0xff7a1a,0.35*al);this.glow.lineBetween(x0,y0,q.x,q.y);
-      g.lineStyle(6*(1-0.6*k),0xff8a1f,al);g.lineBetween(x0,y0,q.x,q.y);
-      g.lineStyle(2.6*(1-0.5*k),0xfff2c0,al);g.lineBetween(x0,y0,q.x,q.y);
-    }
     { // 花火：中心の閃光と、尾を引く星
       const gl=this.glow;
       for(const f of this.fwf){const k=f.t/0.3;gl.fillStyle(0xffb347,0.35*(1-k));gl.fillCircle(f.x,f.y,f.R*0.7*(0.3+k));gl.fillStyle(0xfff0c0,0.8*(1-k)*(1-k));gl.fillCircle(f.x,f.y,f.R*0.35*(0.4+k));}
@@ -5986,7 +6031,7 @@ g.lineStyle(2,sh.c,al);g.lineBetween(ax,ay,bx,by);}
     }
     if(this.gone)return; // 「終了」で爆発した後は、自機（照準線・銛・本体・砲身・シールド）を描かない
     // 照準線
-    const aimT=e||(!h?this.cryAim():null);
+    const aimT=this.aimTarget();
     if(aimT&&!h){
       const ux=Math.cos(q.psi),uy=Math.sin(q.psi),dist=Math.hypot(aimT.x-q.pvx,aimT.y-q.pvy);
       g.lineStyle(2,aimT.crystal?0x7fe9ff:0xffb347,0.28);
@@ -6071,7 +6116,7 @@ g.lineStyle(2,sh.c,al);g.lineBetween(ax,ay,bx,by);}
     this.punch*=Math.exp(-12*dr);this.wallF*=Math.exp(-9*dr);
     for(const x of this.es)x.flash*=Math.exp(-12*dr);
     for(const pc of this.pieces)pc.flash*=Math.exp(-12*dr);
-    for(const i of this.imps)i.t+=dr;for(const q of this.lsp){q.t+=dr;q.x+=q.vx*dr;q.y+=q.vy*dr;const d=Math.exp(-3.5*dr);q.vx*=d;q.vy*=d;}for(const b of this.bolts)b.t+=dr;
+    for(const i of this.imps)i.t+=dr;for(const b of this.bolts)b.t+=dr;
     if(this.cells)for(const c of this.cells)c.fl*=Math.exp(-7*dr);this.spkCD-=dr;this.stepTurret(dr);
     for(const sh of this.shards){sh.t+=dr;sh.x+=sh.vx*dr;sh.y+=sh.vy*dr;sh.a+=sh.w*dr;const k=Math.exp(-2.6*dr);sh.vx*=k;sh.vy*=k;}
     for(const c of this.chunks){c.t+=dr;c.x+=c.vx*dr;c.y+=c.vy*dr;c.a+=c.w*dr;const k=Math.exp(-1.8*dr);c.vx*=k;c.vy*=k;}
@@ -6081,7 +6126,7 @@ g.lineStyle(2,sh.c,al);g.lineBetween(ax,ay,bx,by);}
       for(const f of this.fwf)f.t+=dr;
       this.fwk=this.fwk.filter(f=>f.t<f.life);this.fwf=this.fwf.filter(f=>f.t<0.3);}
     this.shards=this.shards.filter(sh=>sh.t<0.75);
-    this.imps=this.imps.filter(i=>i.t<0.35);this.lsp=this.lsp.filter(q=>q.t<q.life);this.bolts=this.bolts.filter(b=>b.t<0.3);
+    this.imps=this.imps.filter(i=>i.t<0.35);this.bolts=this.bolts.filter(b=>b.t<0.3);
     if(this.msgT>0){this.msgT-=dr;if(this.msgT<=0)msgEl.style.opacity=0;}
     if(this.slowCD>0)this.slowCD-=dr;
     if(this.slowT>0){this.slowT-=dr;this.slowLen+=dr;if(this.slowLen>SLOW_MAX){this.slowT=0;this.slowLen=0;this.slowCD=SLOW_CD;}}
