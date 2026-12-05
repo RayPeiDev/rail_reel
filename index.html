@@ -33,8 +33,9 @@ Bungee (embedded as a base64 web font)
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Rail Reel</title>
-
 <meta name="description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://raypeidev.github.io/railreel/"><meta property="og:image" content="https://raypeidev.github.io/railreel/ogp.png"><meta property="og:site_name" content="Rail Reel"><meta property="og:title" content="Rail Reel"><meta property="og:description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raypeidev.github.io/railreel/ogp.png"><meta name="twitter:title" content="Rail Reel"><meta name="twitter:description" content="Rail Reel is a quick arcade game. Chain big combos, defeat enemies, and see how far you can get. Play right in your browser.">
 <style>
 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#101728;overflow:hidden;touch-action:none;overscroll-behavior:none}
@@ -297,6 +298,7 @@ body.test.play:not(.tut):not(.free) #skip{display:block} /* テストモード�
 #setT{font:900 24px/1 Rajdhani,system-ui,sans-serif;letter-spacing:2px}
 #zkBtn{position:absolute;left:calc(50% - 120px);bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;padding:0;width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.09);cursor:pointer}#zkBtn:active{transform:scale(.93)}#zkBtn svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #chBtn{position:absolute;left:calc(50% - 32px);bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;padding:0;width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.09);cursor:pointer}#chBtn:active{transform:scale(.93)}#chBtn svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#shopBtn{position:relative}#shBadge{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;background:#ff3355;border:2px solid #fff;box-shadow:0 0 10px rgba(255,51,85,.85);display:none}
 #chBadge{position:absolute;left:-3px;top:-3px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;background:#ff3355;border:2px solid #fff;box-shadow:0 0 10px rgba(255,51,85,.85);display:none}
 #ch{position:fixed;inset:0;display:none;flex-direction:column;z-index:25;color:#fff;font-family:Rajdhani,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 38%,#1c2750 0%,#0b1020 55%,#070a12 100%)}
 #chTop{display:flex;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0}#chTop .pill{margin:0;padding:10px 22px;font-size:15px}
@@ -461,7 +463,6 @@ body:not(.play) #tcHud,body.free #tcHud{display:none}
 #ovc .shr .thm{min-height:min(200px,40vh)}
 #ovc .shr .thm img{width:min(200px,40vh);height:min(200px,40vh)}
 }
-.shr{display:none!important}#fsBtn,#fsHint,#fsRow,#fsNote{display:none!important}
 </style></head><body>
 <div id="game"></div>
 <div id="hud"><div id="fxLb"></div><div id="fxOd"></div><div id="hp"></div><div id="tcHud"></div><div id="eb"><div id="stg"></div><div id="ebb"><div id="ebf"></div></div></div><div id="combo"></div><div id="msg"></div><div id="ral"><div id="ralD"></div><div id="ralN">NEW BEST!</div><div id="ralB"></div></div></div>
@@ -482,7 +483,7 @@ body:not(.play) #tcHud,body.free #tcHud{display:none}
 <div id="home">
   <div id="ttl"><span>R</span><span>a</span><span>i</span><span>l</span><br><span>R</span><span>e</span><span>e</span><span>l</span></div>
   <div id="menu">
-    <div class="mb sd"><button id="shopBtn" type="button" aria-label="Shop"><svg viewBox="0 0 24 24"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></button>Shop</div>
+    <div class="mb sd"><button id="shopBtn" type="button" aria-label="Shop"><svg viewBox="0 0 24 24"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><i id="shBadge"></i></button>Shop</div>
     <div class="mb pl"><button id="playBtn" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button></div>
     <div class="mb sd"><button id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/></svg></button>Settings</div>
   </div>
@@ -726,7 +727,7 @@ const GL_MAX=6,GL_SW=0.8,GL_KR=20,GL_KHP=10,GL_KNX=[3.5,6]; // GL_KNX＝小さ�
 const startStage=()=>({boss:5,eboss:10,gboss:15,pboss:20,iboss:25,iceboss:30,fireboss:35,spaceboss:40}[testPick])||(/[?&]eboss/.test(TEST_URL)?10:/[?&]boss/.test(TEST_URL)?5:(skLvSel()?SK_STEP:1)); // 開始ステージ：テストの選択画面でボスを選んだ時は、そのボスが出るステージから始まる（盾5・ビーム10・ガラス15）。URLの?boss ?ebossも同じ
 const BOSS_LOOP=['gboss','iceboss','fireboss','iboss','spaceboss']; // STAGE45以降のボス：5ステージごとに、この順で繰り返す（ガラス→氷→炎→鉄→宇宙→ガラス…）
 const bossFor=st=>BOSS_AT[st]||(st>=45&&st%5===0?BOSS_LOOP[((st-45)/5)%BOSS_LOOP.length]:st%10===0?'eboss':st%5===0?'boss':null);
-const TEST_MODE=false; // 提出版：テスト機能は無効 // ★テストモード：true＝テスト用の機能を有効（敵・形状の選択画面／URLの?boss ?eboss ?shape=／右上のステージスキップボタン）。false＝通常プレイ（すべて無効）。何も保存されていない時はfalse＝通常モード
+const TEST_MODE=(()=>{try{const v=localStorage.getItem('railreel.test');return v==='1';}catch(e){return false;}})(); // ★テストモード：true＝テスト用の機能を有効（敵・形状の選択画面／URLの?boss ?eboss ?shape=／右上のステージスキップボタン）。false＝通常プレイ（すべて無効）。何も保存されていない時はfalse＝通常モード
 if(TEST_MODE)document.body.classList.add('test');
 const TEST_URL=TEST_MODE?location.search:''; // テストモードでなければURLの指定は無視する
 let testShape=(()=>{const m=TEST_URL.match(/[?&]shape=(\w+)/);return m&&SHAPES.includes(m[1])?m[1]:'default';})(); // テスト用：最初のステージの形（選んだ形から始まり、5ステージごとに順に変わる）。default＝直線から
@@ -1106,42 +1107,7 @@ const LIFT_WALL=RW,LIFT_BAND=55,LIFT_UP=90,LIFT_S0=0.3,LIFT_S1=0.7,LIFT_LY0=150,
 const MAXHP=5;            // 自機のHP
 
 /* ===== 音（簡易） ===== */
-
-/* ===== ポータル連携（Poki / CrazyGames）：SDKが読めない（広告ブロック等）時は、何もせず普通に遊べる ===== */
-const PF=(()=>{
-  const P='none';
-  const o={adOn:false,live:false,ready:false};
-  const poki=()=>window.PokiSDK,cg=()=>{try{return window.CrazyGames&&window.CrazyGames.SDK;}catch(_){return null;}};
-  const call=(f)=>{try{const r=f();if(r&&r.catch)r.catch(()=>{});return r;}catch(_){}};
-  const muteSync=()=>{try{if(typeof MASTER!=='undefined'&&MASTER&&AC)MASTER.gain.setTargetAtTime(volGain(),AC.currentTime,0.01);}catch(_){}};
-  o.init=()=>{
-    if(P==='poki'&&poki())call(()=>poki().init().then(()=>{o.ready=true;}).catch(()=>{o.ready=true;}));
-    else if(P==='crazygames'&&cg())call(()=>cg().init().then(()=>{o.ready=true;call(()=>cg().game.loadingStart());}).catch(()=>{o.ready=true;}));
-  };
-  o.loaded=()=>{ // 読み込み完了（ホーム画面が出た）
-    if(P==='poki'&&poki())call(()=>poki().gameLoadingFinished());
-    else if(P==='crazygames'&&cg())call(()=>cg().game.loadingStop());
-  };
-  o.gameplay=(on)=>{ // プレイが始まった／止まった
-    if(on===o.live)return;o.live=on;
-    if(P==='poki'&&poki())call(()=>on?poki().gameplayStart():poki().gameplayStop());
-    else if(P==='crazygames'&&cg())call(()=>on?cg().game.gameplayStart():cg().game.gameplayStop());
-  };
-  o.ad=(next)=>{ // 広告のあと next を一度だけ呼ぶ。広告が出ない／SDKがない時はすぐ next
-    let done=false;const fin=()=>{if(done)return;done=true;o.adOn=false;muteSync();next();};
-    if(typeof save!=='undefined'&&!save.tut){next();return;} // チュートリアルを終えるまでは広告を出さない
-    const start=()=>{o.adOn=true;o.gameplay(false);muteSync();};
-    try{
-      if(P==='poki'&&poki()){poki().commercialBreak(start).then(fin).catch(fin);setTimeout(fin,120000);return;}
-      if(P==='crazygames'&&cg()){cg().ad.requestAd('midgame',{adStarted:start,adFinished:fin,adError:fin});setTimeout(fin,120000);return;}
-    }catch(_){}
-    fin();
-  };
-  return o;
-})();
-PF.init();
-
-function volGain(){if(PF.adOn)return 0;const v=typeof save.vol==='number'?Math.max(0,Math.min(1,save.vol)):1;return v*v;} // 設定の音量(0〜1)→実際の倍率。2乗にして、スライダーの感覚を自然にする（1＝従来と同じ大きさ）
+function volGain(){const v=typeof save.vol==='number'?Math.max(0,Math.min(1,save.vol)):1;return v*v;} // 設定の音量(0〜1)→実際の倍率。2乗にして、スライダーの感覚を自然にする（1＝従来と同じ大きさ）
 let AC=null,MASTER=null,acDirty=false; // acDirty＝裏に回った／割り込まれたあと、最初の操作で音声を作り直す印（iPhoneのみ）
 const unlock=()=>{try{
   if(!save.sfx)return; // 効果音がオフなら、音声機能を起動しない（起動すると、他アプリの音楽などが止まることがある）
@@ -1460,8 +1426,8 @@ overEl.addEventListener('pointerup',e=>{ // ホーム画面へボタン以外は
 });
 
 /* ===== セーブ（コイン・買った砲台・装備中） ===== */
-const SAVE_KEY='railreel.save.v1',save={coins:0,owned:{std:1},equip:'std',best:0,maxDmg:0,sfx:true,vol:1,mvBin:true,fsAuto:true,stkMode:'follow',rallyBest:0,rallyBestC:0,tut:0,upg:{},playSec:0,tix:0,ch:{},chp:{},sk:0,skSel:0}; // tut＝チュートリアルを終えたら1
-try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(typeof d.coins==='number')save.coins=d.coins;if(typeof d.best==='number')save.best=d.best;if(typeof d.maxDmg==='number')save.maxDmg=d.maxDmg;if(typeof d.sfx==='boolean')save.sfx=d.sfx;save.vol=(typeof d.vol==='number'&&isFinite(d.vol))?Math.max(0,Math.min(1,d.vol)):(save.sfx?1:0);save.sfx=save.vol>0; /* 音量0＝音オフ（従来のオフ設定は音量0として引き継ぐ） */if(typeof d.fsAuto==='boolean')save.fsAuto=d.fsAuto;if(typeof d.mvBin==='boolean')save.mvBin=d.mvBin;if(d.stkMode==='follow'||d.stkMode==='fixed'||d.stkMode==='slider'||d.stkMode==='sfixed')save.stkMode=d.stkMode;if(typeof d.rallyBest==='number')save.rallyBest=d.rallyBest;if(typeof d.rallyBestC==='number')save.rallyBestC=d.rallyBestC;if(typeof d.tut==='number')save.tut=d.tut;if(typeof d.sk==='number'&&d.sk>0)save.sk=Math.min(4,Math.floor(d.sk));if(typeof d.skSel==='number'&&d.skSel>0)save.skSel=Math.min(4,Math.floor(d.skSel));if(typeof d.playSec==='number'&&d.playSec>=0)save.playSec=d.playSec;if(typeof d.tix==='number'&&d.tix>=0)save.tix=Math.floor(d.tix);if(d.ch&&typeof d.ch==='object')Object.assign(save.ch,d.ch);if(d.chp&&typeof d.chp==='object')Object.assign(save.chp,d.chp);if(d.owned)Object.assign(save.owned,d.owned);if(d.upg&&typeof d.upg==='object')Object.assign(save.upg,d.upg);if(d.equip&&save.owned[d.equip])save.equip=d.equip;}catch(e){}
+const SAVE_KEY='railreel.save.v1',save={coins:0,owned:{std:1},equip:'std',best:0,maxDmg:0,sfx:true,vol:1,mvBin:true,fsAuto:true,stkMode:'follow',rallyBest:0,rallyBestC:0,tut:0,upg:{},playSec:0,tix:0,ch:{},chp:{},sk:0,skSel:0,shopSeen:0}; // shopSeen＝ショップを最後に開いた時（または見た時）の「買えるものの数」。これより増えたら新着マーク。tut＝チュートリアルを終えたら1
+try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(typeof d.coins==='number')save.coins=d.coins;if(typeof d.shopSeen==='number'&&d.shopSeen>=0)save.shopSeen=Math.floor(d.shopSeen);if(typeof d.best==='number')save.best=d.best;if(typeof d.maxDmg==='number')save.maxDmg=d.maxDmg;if(typeof d.sfx==='boolean')save.sfx=d.sfx;save.vol=(typeof d.vol==='number'&&isFinite(d.vol))?Math.max(0,Math.min(1,d.vol)):(save.sfx?1:0);save.sfx=save.vol>0; /* 音量0＝音オフ（従来のオフ設定は音量0として引き継ぐ） */if(typeof d.fsAuto==='boolean')save.fsAuto=d.fsAuto;if(typeof d.mvBin==='boolean')save.mvBin=d.mvBin;if(d.stkMode==='follow'||d.stkMode==='fixed'||d.stkMode==='slider'||d.stkMode==='sfixed')save.stkMode=d.stkMode;if(typeof d.rallyBest==='number')save.rallyBest=d.rallyBest;if(typeof d.rallyBestC==='number')save.rallyBestC=d.rallyBestC;if(typeof d.tut==='number')save.tut=d.tut;if(typeof d.sk==='number'&&d.sk>0)save.sk=Math.min(4,Math.floor(d.sk));if(typeof d.skSel==='number'&&d.skSel>0)save.skSel=Math.min(4,Math.floor(d.skSel));if(typeof d.playSec==='number'&&d.playSec>=0)save.playSec=d.playSec;if(typeof d.tix==='number'&&d.tix>=0)save.tix=Math.floor(d.tix);if(d.ch&&typeof d.ch==='object')Object.assign(save.ch,d.ch);if(d.chp&&typeof d.chp==='object')Object.assign(save.chp,d.chp);if(d.owned)Object.assign(save.owned,d.owned);if(d.upg&&typeof d.upg==='object')Object.assign(save.upg,d.upg);if(d.equip&&save.owned[d.equip])save.equip=d.equip;}catch(e){}
 applyCtl();
 try{save.pu={};const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(d.pu&&typeof d.pu==='object')for(const k in d.pu){const n=Math.floor(+d.pu[k]);if(n>0)save.pu[k]=n;}}catch(e){save.pu={};} // pu＝ショップで買う恒久強化（id→レベル）
 const persist=()=>{if(window.__rst)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}};
@@ -1481,21 +1447,21 @@ const HP_ACC=0,hpAt=(st,sl)=>(100+sl*(st-1))*(1+HP_ACC*(st-1)*(st-1)),ATK_ACC=0.
 const ENEMY_N=st=>st>=21?3:st>=11?2:1,ENEMY_HP_SLOPE=45.6,ENEMY_HP_K=[1,1,0.6,0.45],ENEMY_ATK_K=0.25,ATK_CAP_ST=35,ATK_TYPE_K={norm:1.35,clam:1.1,beamer:0.9,eyes:0.7}; // ATK_CAP_ST＝攻撃の速さが頭打ちになるステージ／ATK_TYPE_K＝敵の種類ごとの攻撃タイマーの速さ（強力な攻撃ほど小さい＝間隔が空く。レーザー(eyes)＜ロングビーム(beamer)＜貝のダッシュ(clam)＜突進(norm)）／通常ステージの敵の数（ボスは1体）／雑魚1体のHPのステージごとの伸び（ボスは従来の35）／数が増えた時の1体あたりのHP倍率（添字＝体数）／ENEMY_ATK_K＝敵が1体増えるごとに、全体の攻撃頻度が1体のときの何倍ぶん増えるか（0.25＝2体で1.25倍・3体で1.5倍。1体ずつは間隔が伸びる）
 const COIN_WAVE=10,COIN_BOSS=40,BOMB_DMG=50,BOMB_KB=1300; // BOMB_DMG＝爆弾の爆発ダメージ（1枚目。2枚目以降は1枚あたりその半分を追加）
 const coinsFor=st=>{let c=0;for(let w=1;w<=st;w++)c+=COIN_WAVE+(w%5===0?COIN_BOSS:0);return c;};
-function updCoin(){document.getElementById('homeCoin').textContent=save.coins;document.getElementById('shopCoin').textContent=save.coins;}
+function updCoin(){document.getElementById('homeCoin').textContent=save.coins;document.getElementById('shopCoin').textContent=save.coins;updShopBadge();}
 
 /* ===== ホーム／リザルト画面 ===== */
 const homeEl=document.getElementById('home'),toastEl=document.getElementById('toast'),tutEl=document.getElementById('tut'),tutCEl=document.getElementById('tutc');
 /* ===== 全体のプレイ統計（Firebase Realtime Database）：累計プレイ回数と、累計プレイ時間（一人ずつの秒数を足す＝同時に2人なら2倍。stats/totalSeconds に整数の秒で貯める）。FB_DB_URLが未設定／テストモード／通信できない時は、何もせず静かに諦める。プレイ画面にいる間は接続したままにして、ホームに戻る／タブを裏に回すと切る ===== */
-const FB_DB_URL=''; // ←Realtime DatabaseのURLに書き換える（このままだと完全に無効）
+const FB_DB_URL='https://railreel-default-rtdb.asia-southeast1.firebasedatabase.app'; // ←Realtime DatabaseのURLに書き換える（このままだと完全に無効）
 const ST={D:null,db:null,bad:0,sec:0,plays:0,busy:false,up:false,conn:false,linking:false,retry:0};
-const stOn=()=>false; // 提出版：外部への通信はしない
+const stOn=()=>!TEST_MODE&&ST.bad<3&&FB_DB_URL.indexOf('YOUR-PROJECT')<0;
 function statPlay(){if(stOn())ST.plays++;}
 async function stLink(want){ // 接続を、プレイ画面にいる間だけ保つ（初回だけSDKを読み込む。読めなければ30秒あけて再挑戦）
   if(ST.linking||Date.now()<ST.retry)return;
   ST.linking=true;
   try{
     if(want&&!ST.db){
-      const [A,D]=await Promise.reject(new Error('off'));
+      const [A,D]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')]);
       ST.D=D;ST.db=D.getDatabase(A.initializeApp({databaseURL:FB_DB_URL}));
       D.onValue(D.ref(ST.db,'.info/connected'),sn=>{ST.conn=sn.val()===true;});
     }
@@ -1560,7 +1526,7 @@ function fsEnter(){try{const f=fsEl.requestFullscreen||fsEl.webkitRequestFullscr
 function fsExit(){try{const f=document.exitFullscreen||document.webkitExitFullscreen;if(f){const r=f.call(document);if(r&&r.catch)r.catch(()=>{});}}catch(_){}}
 function fsSync(){document.body.classList.toggle('isfs',fsOn());}
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,fsSync));
-let fsAuto=false; // 自動全画面は最初の1回だけ（自分で解除したら、勝手に戻さない）
+let fsAuto=true; // 自動全画面は最初の1回だけ（自分で解除したら、勝手に戻さない）
 fsBtn.addEventListener('pointerdown',()=>fsBtn.classList.add('dn'));
 ['pointerup','pointercancel','pointerleave'].forEach(t=>fsBtn.addEventListener(t,()=>fsBtn.classList.remove('dn')));
 const fsCan=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen); // iPhoneのSafariはfalse
@@ -1599,7 +1565,7 @@ function fsFirst(e){
 }
 ['pointerup','keydown'].forEach(t=>window.addEventListener(t,fsFirst,true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true);});
-function setScreen(s){if(paused)setPaused(false);screen=s;document.body.classList.toggle('play',s==='play');homeEl.style.display=s==='home'?'flex':'none';}
+function setScreen(s){if(paused)setPaused(false);screen=s;if(s==='home')updShopBadge();document.body.classList.toggle('play',s==='play');homeEl.style.display=s==='home'?'flex':'none';}
 setScreen('home');
 if(!save.tut&&testPick==='default'&&!/[?&](e?boss)/.test(TEST_URL)){tutReset();statPlay();setScreen('play');} // 初めての人は、ホームを飛ばしてチュートリアルから始まる
 function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1400);}
@@ -1627,18 +1593,17 @@ pickEl.firstElementChild.style.marginTop='auto';pickEl.lastElementChild.style.ma
 function openPick(){overEl.style.display='none';if(!TEST_MODE){testPick='default';runGame();return;}pickEl.style.display='flex';} // 通常プレイでは選択画面を出さず、そのままスタート
 const skipBtn=document.getElementById('skip');
 skipBtn.addEventListener('pointerup',e=>{e.stopPropagation();const sc=game.scene.scenes[0];if(sc&&sc.skipStage)sc.skipStage();});
+{
+  const CODE='eeriel'+'air',ttlEl=document.getElementById('ttl');let keyBuf='';
+  ttlEl.addEventListener('pointerup',e=>{const t=e.target;if(!t||t.tagName!=='SPAN')return;keyBuf=(keyBuf+t.textContent.toLowerCase()).slice(-CODE.length);
+    if(keyBuf===CODE){keyBuf='';try{localStorage.setItem('railreel.test',TEST_MODE?'0':'1');}catch(err){return;}location.reload();}});
+}
 document.getElementById('frGo').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&sc.free)sc.freeGo();});
 document.getElementById('tutc').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&sc.tutNx)sc.tutNext();}); // 「Next」ボタン：文言だけのところを次へ進める
 document.getElementById('tutSkip').addEventListener('pointerup',()=>{const sc=game.scene.scenes[0];if(sc&&(sc.tutOn||sc.free))sc.tutSkip();}); // 左上のSkip：チュートリアル全体を飛ばす（見本の最中でも実践の途中でも）。タップで音声も起動するので、イベントは止めない
 function runGame(){const sc=game.scene.scenes[0];fireQ=false;kfire=false;if(!save.tut)tutReset();statPlay(); // 終わっていなければ、チュートリアルは必ず一番最初から
  setScreen('play');if(sc)sc.scene.restart();}
 function startGame(){openPick();}
-/* ===== ポータル連携：プレイ中かどうかをSDKへ通知 ===== */
-setInterval(()=>{PF.gameplay(screen==='play'&&!document.hidden&&overEl.style.display!=='flex'&&!paused&&!PF.adOn&&pickEl.style.display!=='flex'&&document.getElementById('ralRes').className.indexOf('on')<0);},200);
-addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();},{passive:false}); // 矢印キー・スペースで、外側のページが動かないように
-addEventListener('wheel',e=>e.preventDefault(),{passive:false});
-addEventListener('load',()=>{setTimeout(()=>PF.loaded(),300);});
-
 function goHome(){overEl.style.display='none';setScreen('home');}
 document.getElementById('playBtn').addEventListener('pointerup',startGame);
 // --- ショップ：縦長のマス（＝砲台）が横に連なる。直前の砲台を持っていると、次のデザインが見えて買える。それ以外は「？？？」のシルエット ---
@@ -1921,6 +1886,23 @@ const PU=[ // 恒久強化：max＝上限レベル／base×mul^現在Lv（add �
 ];
 const puLv=id=>(save.pu&&save.pu[id])||0,puPrice=(u,l)=>Math.min(u.cap||Infinity,u.add?u.base+u.add*l:Math.round(u.base*Math.pow(u.mul,l)/50)*50); // add＝1レベルごとに足す額（等差）／cap＝値段の上限 // 50刻みに丸める
 
+function shopBuyCount(){ // 今コインで買えるものの数（強化・チケット・スタート強化・宝箱・砲台）
+  const c=save.coins;let n=0;
+  PU.forEach(u=>{const lv=puLv(u.id);if(lv<u.max&&c>=puPrice(u,lv))n++;});
+  if(c>=TK_PRICE)n++;
+  for(let l=1;l<=SK_N;l++){const own=(save.sk||0)>=l,prev=(save.sk||0)>=l-1;if(!own&&prev&&(save.best||0)>=skReq(l)&&c>=SK_PRICE[l-1])n++;}
+  if(c>=GACHA_PRICE)n++;
+  TURRETS.forEach(t=>{if(t.id&&!t.soon&&!save.owned[t.id]&&c>=(t.price||0))n++;});
+  return n;
+}
+function updShopBadge(){ // ショップの右上の新着マーク：買えるものが、最後に見た時より増えたら出る。開いたら消える（減った分は覚え直す＝また増えたら出る）
+  try{
+    const b=document.getElementById('shBadge');if(!b)return;
+    const n=shopBuyCount(),open=document.getElementById('shop').style.display==='flex';
+    if(open||n<save.shopSeen){if(save.shopSeen!==n){save.shopSeen=n;persist();}}
+    b.style.display=n>save.shopSeen?'block':'none';
+  }catch(_){}
+}
 function renderShop(){
   shopRow.innerHTML='';updCoin();shopRow.classList.add('up'); // 強化・スキンとも、縦に並べる
   document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
@@ -2118,7 +2100,8 @@ document.getElementById('gcAgain').addEventListener('pointerup',()=>{
   gachaPlay(r);
 });
 shopRow.addEventListener('touchstart',()=>{shopRow.style.scrollSnapType='';},{passive:true}); // タッチで操作する時は、スナップを元に戻す
-document.getElementById('shopBtn').addEventListener('pointerup',()=>{renderShop();shopEl.style.display='flex';shopRow.scrollTop=0;});
+document.getElementById('shopBtn').addEventListener('pointerup',()=>{renderShop();shopEl.style.display='flex';shopRow.scrollTop=0;updShopBadge();});
+updShopBadge(); // 起動時：買えるものがあれば、新着マークを出す
 document.querySelectorAll('#shopTabs button').forEach(b=>b.addEventListener('pointerup',()=>{shopTab=b.dataset.t;renderShop();shopRow.scrollTop=0;}));
 document.getElementById('shopBack').addEventListener('pointerup',()=>{shopEl.style.display='none';updCoin();});
 updCoin();
@@ -2132,7 +2115,7 @@ async function stShow(){ // テストモード用：全体の累計プレイ回�
   stPl.textContent=stTm.textContent='...';
   try{
     if(!ST.db){
-      const [A,D]=await Promise.reject(new Error('off'));
+      const [A,D]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')]);
       ST.D=D;ST.db=D.getDatabase(A.initializeApp({databaseURL:FB_DB_URL}));
     }
     const D=ST.D,[a,b]=await Promise.race([Promise.all([D.get(D.ref(ST.db,'stats/totalPlays')),D.get(D.ref(ST.db,'stats/totalSeconds'))]),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);
@@ -2410,8 +2393,7 @@ const CHG=0.14,BOUNCE=1.3,FLYD=0.5; // 溜め／跳ね回る／コインが所�
 let pileRaf=0,pileCtl=null;
 function setOvCoin(v){const el=document.getElementById('ovCoinN');if(el.textContent!=v)el.textContent=v;}
 function dismissOver(next){ // リザルトを閉じる：敵が光って膨らみ→小さなコインに弾け→跳ね回り→所持金へ飛んでカウントアップ→次の画面へ
-  const c=pileCtl;{const nx=next;next=()=>PF.ad(nx);} // 次の画面へ進む前に広告（提出版）
- 
+  const c=pileCtl;
   if(c&&c.coin){if(c.phase==='bounce')c.skip=true;else if(c.phase==='fly'||c.phase==='hold')c.finish=true;return;} // 演出中のタップは先へ進める
   if(!c||!c.bodies.length){next();return;}
   c.coin=true;c.done=next;c.phase='charge';c.pt=c.t;
@@ -2581,7 +2563,7 @@ function ralMarbleShow(dmg){ // 結果パネル：ビー玉を大きく出す（
   requestAnimationFrame(f);
 }
 /* ===== SNSシェア：ラリー終了・ゲーム終了の画面に、小さなボタンを並べる ===== */
-const SHARE_SITES=[]; // 提出版：シェア機能なし
+const SHARE_SITES=/* [名前, 投稿URL生成, アイコンSVG（省略すると文字表示）] */[['X',(u,t)=>'https://x.com/intent/post?text='+t+'&url='+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>'],['Bluesky',(u,t)=>'https://bsky.app/intent/compose?text='+t+'%20'+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg>'],['Threads',(u,t)=>'https://www.threads.net/intent/post?text='+t+'%20'+u,'<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg>']];
 function shareUrl(){return location.protocol==='file:'?'':location.origin+location.pathname;}
 const PILE_CARD_KMAX=1.6; // 結果カードの背景：敵の大きさの上限（1.6＝1080px幅に672の直線ステージを映した時と同じ大きさ。敵が少ない時はこれより大きくしない）
 async function pileSim(list,k,W,H){ // 結果画面の積もる演出と同じ物理を、画面に出さずに回す（止まった位置を返す）。重くならないよう、少しずつ区切って進める
@@ -2641,8 +2623,7 @@ async function shareCard(d){ // シェア用の結果カード画像（正方形
   x.fillStyle='rgba(255,255,255,.85)';x.font='700 46px Rajdhani,system-ui,sans-serif';x.fillText(d.sub,540,y+80);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
-function mkShare(id,getText,getCard){return; // 提出版：シェア機能なし
- // 上から：結果カードのサムネイル／コピー（クリップボード非対応なら保存）ボタン／SNSごとのボタン（文章＋URLだけを投稿画面に渡す）
+function mkShare(id,getText,getCard){ // 上から：結果カードのサムネイル／コピー（クリップボード非対応なら保存）ボタン／SNSごとのボタン（文章＋URLだけを投稿画面に渡す）
   const el=document.getElementById(id);if(!el)return;
   if(el._u)URL.revokeObjectURL(el._u);el._u=null;const tk=el._t=(el._t||0)+1;el.innerHTML='';
   const d=getCard();
@@ -2663,12 +2644,13 @@ function mkShare(id,getText,getCard){return; // 提出版：シェア機能な�
     btn('Save image',()=>cardP.then(bl=>{if(bl)save(bl);}).catch(()=>{}));
   }
   const br=document.createElement('div');br.style.cssText='flex-basis:100%;height:0';el.appendChild(br); // ここで改行（画像ボタンを上段に）
+  for(const [nm,mk,ic] of SHARE_SITES)btn(nm,()=>{const tx=getText(),u=shareUrl();window.open(mk(encodeURIComponent(u),encodeURIComponent(tx)),'_blank','noopener');},ic);
 }
 const ralD=document.getElementById('ralD'),ralN=document.getElementById('ralN'),ralB=document.getElementById('ralB'),ralRes=document.getElementById('ralRes');
 function ralStart(){freeNext=true;rallyNext=true;testPick='default';ralRes.classList.remove('on');runGame();} // 壊れない玉で始める（free practiceと同じ仕組み＋ラリー）
 document.getElementById('rlBtn').addEventListener('pointerup',ralStart);
-document.getElementById('rrRetry').addEventListener('pointerup',e=>{e.stopPropagation();PF.ad(ralStart);});
-document.getElementById('rrHome').addEventListener('pointerup',e=>{e.stopPropagation();ralRes.classList.remove('on');PF.ad(goHome);});
+document.getElementById('rrRetry').addEventListener('pointerup',e=>{e.stopPropagation();ralStart();});
+document.getElementById('rrHome').addEventListener('pointerup',e=>{e.stopPropagation();ralRes.classList.remove('on');goHome();});
 document.getElementById('ralExit').addEventListener('pointerup',e=>{e.stopPropagation();const sc=game.scene.scenes[0];if(sc&&sc.rally&&sc.ralFinish&&!sc.ralEnd){sc.ralEnding=true;sc.ralFinish();return;} // Exit：スローを待たず、その時点の記録でリザルト画面へ
 ralRes.classList.remove('on');comboEl.style.opacity=0;goHome();});
 /* ===== シーン ===== */
