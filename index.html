@@ -1431,7 +1431,8 @@ addEventListener('keydown',e=>{
   if(!e.repeat){const k=e.key.toLowerCase(),d=(k==='arrowright'||k==='d')?1:(k==='arrowleft'||k==='a')?-1:0;if(d){const now=performance.now();if(kTap[d]&&now-kTap[d]<DG_DBL){dgQ=d;dgQT=now;kTap[d]=0;}else kTap[d]=now;kTap[-d]=0;}} // 同じ向きの移動キーを素早く2回押した：Dodge
   if((e.key===' '||e.key==='Enter')&&!e.repeat&&!paused){let sc=null;try{sc=game.scene.scenes[0];}catch(_){}if(sc&&sc.tutNx){sc.tutNext();e.preventDefault();return;}} // チュートリアルの「Next」が出ている間は、Space／Enterで次へ（撃たない）
   if(e.key===' '&&!e.repeat&&!paused){kfire=true;fireQ=true;}
-  if((e.key==='p'||e.key==='P'||e.key==='Escape')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)setPaused(!paused); // P／Escキーでも一時停止
+  // Pキーで一時停止
+  if((e.key==='p'||e.key==='P')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)setPaused(!paused);
   if((e.key==='r'||e.key==='R')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ // Rキー：強化を選んでいる間はリロード／それ以外はテストモードのみステージスキップ（右上のボタンと同じ）
     const sc=game.scene.scenes[0];
     if(sc&&sc.pickOn){if(sc.rerollUpg)sc.rerollUpg();}
@@ -1532,7 +1533,8 @@ setInterval(()=>{ // 総合プレイ時間：1秒ごと、プレイ中（結果�
   if(screen==='play'&&!document.hidden&&overEl.style.display!=='flex'&&!paused){save.playSec=(save.playSec||0)+1;const sc=game.scene.scenes[0];if(sc&&!sc.over)sc.runSec=(sc.runSec||0)+1;if(save.playSec%10===0){persist();chkCh(sc||null);}}
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});addEventListener('pagehide',persist); // 離れる時にも保存
-let paused=false; // 一時停止中（右上のボタン／Pキー／Escキー／タブを離れた時）
+// 一時停止中（右上のボタン／Pキー／タブを離れた時）
+let paused=false;
 const pauseBtn=document.getElementById('pauseBtn');
 function setPaused(v){
   v=!!v;if(v===paused)return;
